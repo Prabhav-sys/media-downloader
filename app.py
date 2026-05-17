@@ -1,6 +1,6 @@
 from flask import Flask, request, render_template, jsonify, send_file
 import os
-
+import random
 import threading
 import requests
 import json
@@ -23,8 +23,14 @@ if not os.path.exists(DOWNLOAD_DIR):
 class UniversalDownloader:
     def __init__(self):
         self.session = requests.Session()
+        self.user_agents = [
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/122.0 Safari/537.36',
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/121.0 Safari/537.36',
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36'
+        ]
+
         self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+            'User-Agent': random.choice(self.user_agents)
         })
         
     def detect_platform(self, url):
@@ -69,6 +75,16 @@ class UniversalDownloader:
             ydl_opts = {
                 'outtmpl': os.path.join(path, '%(title)s.%(ext)s'),
                 'format': 'best[ext=mp4]',
+                'quiet': True,
+                'nocheckcertificate': True,
+                'ignoreerrors': False,
+                'no_warnings': True,
+                'extractor_retries': 3,
+                'retries': 10,
+                'fragment_retries': 10,
+                'http_headers': {
+                    'User-Agent': random.choice(self.user_agents)
+            },
             }
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
